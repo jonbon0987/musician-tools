@@ -1,0 +1,191 @@
+.metro__display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  margin: 24px 0 20px;
+}
+
+.metro__bpm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 180px;
+}
+
+.metro__bpm-num {
+  font-size: clamp(64px, 20vw, 104px);
+  font-weight: 500;
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+  transition: color 0.08s, text-shadow 0.08s;
+}
+
+.metro__bpm-num[data-beat='true'] {
+  color: var(--brass-bright);
+  text-shadow: 0 0 44px rgba(224, 169, 85, 0.5);
+}
+
+.metro__bpm-unit {
+  margin-top: 8px;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.metro__nudge {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  font-size: 24px;
+  color: var(--brass);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+
+.metro__nudge:hover {
+  background: var(--bg-3);
+  transform: translateY(-1px);
+}
+
+/* ---------- Interactive accent pattern ---------- */
+
+.metro__pattern {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 10px;
+  margin: 26px 0 8px;
+  min-height: 40px;
+  flex-wrap: wrap;
+}
+
+.metro__beat {
+  width: 20px;
+  border-radius: 6px;
+  background: var(--bg-3);
+  border: 1px solid var(--line);
+  transition: all 0.12s ease;
+  position: relative;
+}
+
+/* Bar height encodes accent level: strong tall, normal medium, silent low. */
+.metro__beat[data-level='2'] {
+  height: 40px;
+  border-color: var(--brass-deep);
+}
+.metro__beat[data-level='1'] {
+  height: 26px;
+}
+.metro__beat[data-level='0'] {
+  height: 12px;
+  background: transparent;
+  border-style: dashed;
+  opacity: 0.6;
+}
+
+.metro__beat:hover {
+  border-color: var(--brass);
+}
+
+.metro__beat[data-on='true'] {
+  background: var(--brass);
+  border-color: var(--brass-bright);
+  box-shadow: 0 0 16px rgba(224, 169, 85, 0.7);
+}
+
+.metro__beat[data-on='true'][data-level='2'] {
+  background: var(--brass-bright);
+  box-shadow: 0 0 22px rgba(242, 200, 119, 0.85);
+}
+
+.metro__beat[data-on='true'][data-level='0'] {
+  background: rgba(224, 169, 85, 0.35);
+}
+
+.metro__pattern-hint {
+  text-align: center;
+  font-size: 11px;
+  color: var(--ink-faint);
+  letter-spacing: 0.02em;
+  margin-bottom: 22px;
+}
+
+/* ---------- Transport with time signature ---------- */
+
+.metro__transport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 6px;
+}
+
+.metro__tap {
+  min-width: 74px;
+}
+
+.metro__sig {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 74px;
+  line-height: 1;
+  font-family: var(--font-display);
+  color: var(--brass-bright);
+}
+
+.metro__sig-num,
+.metro__sig-den {
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+}
+
+.metro__sig-num {
+  padding-bottom: 3px;
+  border-bottom: 2px solid var(--brass-deep);
+}
+
+.metro__sig-den {
+  padding-top: 3px;
+}
+
+/* ---------- Controls grid ---------- */
+
+.metro__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px 28px;
+  align-items: flex-start;
+}
+
+.metro__control {
+  flex: 0 0 auto;
+}
+
+.metro__subdiv {
+  font-size: 16px !important;
+  min-width: 40px;
+}
+
+/* ---------- Presets ---------- */
+
+.metro__presets-label {
+  margin-top: 24px;
+}
+
+.metro__presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.metro__preset {
+  min-width: 52px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}

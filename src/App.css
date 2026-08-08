@@ -1,0 +1,189 @@
+.app__main {
+  flex: 1;
+}
+
+/* ---------- Active-tab indicator ---------- */
+
+.tab__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.tab__dot {
+  position: absolute;
+  top: -2px;
+  right: -5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--in-tune);
+  box-shadow: 0 0 8px rgba(127, 201, 154, 0.9);
+  animation: soundPulse 1.6s ease-in-out infinite;
+}
+
+.tab[aria-selected='true'] .tab__dot {
+  background: var(--bg-0);
+  box-shadow: none;
+}
+
+@keyframes soundPulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---------- "Now sounding" status bar ---------- */
+
+.sounding {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  z-index: 45;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px;
+  pointer-events: none;
+}
+
+.sounding__inner {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 7px 9px;
+  background: rgba(20, 16, 14, 0.9);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--shadow-deep);
+  scrollbar-width: none;
+  animation: rise 0.35s ease both;
+}
+
+.sounding__inner::-webkit-scrollbar {
+  display: none;
+}
+
+.sounding__chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px 5px 12px;
+  background: var(--bg-2);
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sounding__pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brass-bright);
+  box-shadow: 0 0 0 0 rgba(224, 169, 85, 0.5);
+  animation: soundRing 2s ease-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes soundRing {
+  to {
+    box-shadow: 0 0 0 9px rgba(224, 169, 85, 0);
+  }
+}
+
+.sounding__label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  letter-spacing: -0.01em;
+}
+
+.sounding__label:hover {
+  color: var(--brass-bright);
+}
+
+.sounding__stop {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  color: var(--ink-dim);
+  background: var(--bg-0);
+  border: 1px solid var(--line);
+  transition: all 0.15s;
+}
+
+.sounding__stop:hover {
+  color: var(--rose);
+  border-color: var(--rose);
+}
+
+.sounding__all {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--rose);
+  background: rgba(217, 138, 114, 0.1);
+  border: 1px solid rgba(217, 138, 114, 0.4);
+  white-space: nowrap;
+}
+
+.sounding__all:hover {
+  background: rgba(217, 138, 114, 0.18);
+}
+
+.concert {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: var(--bg-0);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--shadow-soft);
+}
+
+.concert__label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--brass);
+}
+
+.concert__input {
+  width: 48px;
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  font-size: 15px;
+  text-align: right;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.concert__input::-webkit-outer-spin-button,
+.concert__input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.concert__input:focus {
+  outline: none;
+  color: var(--brass-bright);
+}
+
+.concert__unit {
+  font-size: 12px;
+  color: var(--ink-faint);
+}

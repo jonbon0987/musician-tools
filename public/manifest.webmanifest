@@ -1,0 +1,13 @@
+{
+  "name": "Rehearsal — Musician's Practice Kit",
+  "short_name": "Rehearsal",
+  "description": "Tuning drone, metronome, pitch pipe, and tuner for practice.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1a1614",
+  "theme_color": "#1a1614",
+  "icons": [
+    { "src": "/tuning-fork.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

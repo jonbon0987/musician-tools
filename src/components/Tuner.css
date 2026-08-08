@@ -1,0 +1,217 @@
+.tuner__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 18px;
+  margin: 24px 0 10px;
+}
+
+.tuner__note-block {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.tuner__cents {
+  font-size: 20px;
+  color: var(--ink-faint);
+  min-width: 64px;
+  text-align: left;
+}
+
+.tuner__head--flat .tuner__cents {
+  color: var(--flat);
+}
+.tuner__head--sharp .tuner__cents {
+  color: var(--sharp);
+}
+.tuner__head--in .tuner__cents {
+  color: var(--in-tune);
+}
+
+.tuner__dial {
+  position: relative;
+  width: min(360px, 82vw);
+  aspect-ratio: 1 / 0.62;
+  margin: 4px auto 8px;
+  overflow: hidden;
+}
+
+/* semicircular gauge face */
+.tuner__dial::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 100%, var(--bg-3), var(--bg-0) 70%);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+.tuner__ticks,
+.tuner__needle,
+.tuner__hub,
+.tuner__center,
+.tuner__labels {
+  position: absolute;
+}
+
+.tuner__ticks {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: 0;
+}
+
+.tuner__tick {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 2px;
+  height: 12px;
+  background: var(--ink-faint);
+  transform-origin: bottom center;
+  border-radius: 2px;
+  opacity: 0.5;
+}
+
+.tuner__tick[data-major='true'] {
+  height: 18px;
+  width: 2.5px;
+  opacity: 0.9;
+  background: var(--ink-dim);
+}
+
+.tuner__needle {
+  left: 50%;
+  bottom: 4px;
+  width: 3px;
+  height: 68%;
+  margin-left: -1.5px;
+  transform-origin: bottom center;
+  background: linear-gradient(to top, var(--brass-deep), var(--brass-bright));
+  border-radius: 3px;
+  box-shadow: 0 0 14px rgba(224, 169, 85, 0.6);
+  transition: transform 0.12s cubic-bezier(0.3, 0.8, 0.3, 1), background 0.3s;
+  z-index: 3;
+}
+
+.tuner__hub {
+  left: 50%;
+  bottom: 4px;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  margin-bottom: -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, var(--bg-3), var(--bg-0));
+  border: 1px solid var(--line);
+  z-index: 4;
+}
+
+.tuner__note {
+  font-size: 58px;
+  font-weight: 500;
+  line-height: 0.85;
+  color: var(--ink);
+  transition: color 0.3s, text-shadow 0.3s;
+}
+
+.tuner__oct {
+  font-size: 24px;
+  color: var(--ink-faint);
+}
+
+.tuner__labels {
+  left: 8%;
+  right: 8%;
+  bottom: 2px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  font-size: 18px;
+  color: var(--ink-faint);
+  z-index: 1;
+}
+
+/* state coloring */
+.tuner__dial--in .tuner__needle {
+  background: linear-gradient(to top, var(--teal-deep), var(--in-tune));
+  box-shadow: 0 0 20px rgba(127, 201, 154, 0.7);
+}
+.tuner__head--in .tuner__note {
+  color: var(--in-tune);
+  text-shadow: 0 0 30px rgba(127, 201, 154, 0.5);
+}
+.tuner__head--flat .tuner__note {
+  color: var(--flat);
+}
+.tuner__head--sharp .tuner__note {
+  color: var(--sharp);
+}
+
+.tuner__freq {
+  text-align: center;
+  color: var(--ink-dim);
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  margin-top: 4px;
+}
+
+.tuner__actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0 6px;
+}
+
+.tuner__notice {
+  text-align: center;
+  margin-top: 14px;
+  max-width: 46ch;
+  margin-inline: auto;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-dim);
+}
+
+.tuner__notice--warn {
+  color: var(--brass-bright);
+  background: rgba(224, 169, 85, 0.08);
+  border: 1px solid rgba(224, 169, 85, 0.28);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+}
+
+.tuner__toggle {
+  padding: 12px 26px;
+  font-size: 14px;
+}
+
+.tuner__toggle--go {
+  border-color: var(--brass-deep);
+  background: rgba(224, 169, 85, 0.12);
+  color: var(--brass-bright);
+}
+
+.tuner__error {
+  text-align: center;
+  color: var(--rose);
+  font-size: 13px;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+.tuner__hint {
+  text-align: center;
+  margin-top: 12px;
+  max-width: 44ch;
+  margin-inline: auto;
+}
