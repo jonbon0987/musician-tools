@@ -29,6 +29,7 @@ export function Tuner({ a4 }: { a4: number }) {
   const [listening, setListening] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [reading, setReading] = useState<Reading | null>(null)
+  const [level, setLevel] = useState(0) // live input level, for the mic meter
   // Silence the app's own playback while the mic is open, so speaker bleed
   // doesn't fool the reading. On by default; turn off to tune against a drone.
   const [muteOthers, setMuteOthers] = useState(true)
@@ -55,6 +56,7 @@ export function Tuner({ a4 }: { a4: number }) {
     engine.stop()
     setListening(false)
     setReading(null)
+    setLevel(0)
   }
 
   // Report to the global "now sounding" bar while the mic is live.
@@ -71,6 +73,7 @@ export function Tuner({ a4 }: { a4: number }) {
     setError(null)
     try {
       await engine.start((r) => {
+        setLevel(r.rms)
         if (r.freq) {
           const info = analyzeFrequency(r.freq, a4Ref.current)
           smoothed.current += (info.cents - smoothed.current) * 0.25
@@ -145,8 +148,21 @@ export function Tuner({ a4 }: { a4: number }) {
       </div>
 
       <div className="tuner__freq readout">
-        {reading ? `${reading.freq.toFixed(1)} Hz` : listening ? 'Listening…' : 'Not listening'}
+        {reading
+          ? `${reading.freq.toFixed(1)} Hz`
+          : listening
+            ? 'Listening — play or sing a note'
+            : 'Not listening'}
       </div>
+
+      {listening && (
+        <div className="tuner__meter" aria-hidden="true" title="Microphone input level">
+          <span
+            className="tuner__meter-fill"
+            style={{ width: `${Math.min(100, Math.round(Math.sqrt(level) * 320))}%` }}
+          />
+        </div>
+      )}
 
       {error && <p className="tuner__error">{error}</p>}
 
