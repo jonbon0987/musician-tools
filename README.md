@@ -7,8 +7,9 @@ directors. Built as a fast, installable web app (PWA) with the Web Audio API.
 
 - **Tuning Drone** — a warm, sustained reference pitch to tune, sing, and center
   intonation against. Choose any note/octave, pick a timbre (Pure / Reed /
-  String / Organ), adjust warmth and volume, and layer an octave or perfect
-  fifth to build a fuller harmonic anchor for the whole ensemble.
+  String / Organ), adjust warmth, **body** (a sub-octave + wider unison for a
+  beefier, weightier tone), and volume, and layer an octave or perfect fifth to
+  build a fuller harmonic anchor for the whole ensemble.
 - **Metronome** — sample-accurate timing (Web Audio lookahead scheduler),
   30–300 BPM with tempo terms and tap tempo. Full time-signature control: any
   numerator (1–16) over a **2 / 4 / 8 / 16** beat unit, one-tap **common-meter
@@ -56,7 +57,45 @@ npm install
 npm run dev      # http://localhost:5180
 npm run build    # type-check + production build to dist/
 npm run preview  # preview the production build
+npm test         # run the musical-correctness test suite (Vitest)
 ```
+
+## Tests — musical correctness
+
+`npm test` runs ~90 tests that verify the things that make the app *musically*
+right, using a mock Web Audio layer (`src/test/mockAudio.ts`) so the real audio
+classes run headless and every oscillator frequency / schedule time can be
+inspected:
+
+- **Note math** — equal temperament, the A4 concert-pitch anchor, octave
+  doubling, the tempered fifth, standard reference frequencies (C4 ≈ 261.63,
+  A4 = 440, …), and the tuner's cents calculation.
+- **Drone** — every oscillator lands on the correct frequency; root / ±octave /
+  perfect-fifth ratios are exact; each sub sits an octave below its layer;
+  unison voices detune symmetrically; tuning follows concert pitch; live
+  retune / layer add-remove / timbre rebuild; and a regression test for the
+  fade-in-vs-volume gain-staging bug.
+- **Pitch pipe** — plays the exact target frequency (and octave shimmer);
+  sustains until released; auto-releases after a finite duration.
+- **Metronome** — beats spaced exactly 60 / BPM apart; subdivisions divide
+  evenly; accents map to the right clicks (strong / normal / silent); the beat
+  unit is notation only (BPM is the pulse); plus **tap-tempo** estimation,
+  accent-pattern editing, and preset consistency.
+- **Tuner** — `detectPitch` recovers pitches from E2 to E6 within a few cents,
+  never drops or adds an octave, reports nothing for silence, and stays within
+  its 40–2000 Hz range; sharp/flat tones read correctly end-to-end.
+- **Concert-pitch propagation** — the drone, pitch pipe, and tuner all shift
+  together when A4 changes, and a drone tone read back by the tuner is in tune
+  at any reference (415–446 Hz).
+- **Engine & concurrency** — one shared AudioContext, resume, the tuner's
+  master-mute path, and the activity context that lets tools run simultaneously
+  (register / replace / clear / stop-all).
+- **Component wiring** — the metronome UI applies presets, cycles beat accents,
+  and steps the beat count.
+
+The one thing tests *can't* cover is the literal sound leaving a speaker — that
+still needs your ears — but everything that determines pitch and timing is
+locked down here.
 
 ## Stack
 

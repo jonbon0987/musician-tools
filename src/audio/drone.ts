@@ -4,6 +4,10 @@
 // slightly detuned oscillators through a low-pass filter, which gives a
 // living, organ-like tone that's easy to tune against — far kinder to the ear
 // over long practice sessions than a single raw sine.
+//
+// "Body" adds weight: a clean sine an octave below each layer's fundamental
+// (a sub-oscillator) plus wider unison detuning for thickness — a beefier tone
+// without muddiness.
 
 import { getContext, getMaster, getReverb, resume, type Waveform } from './engine'
 import { midiToFreq } from './notes'
@@ -19,12 +23,17 @@ const INTERVAL_SEMITONES: Record<DroneInterval, number> = {
 
 interface Layer {
   oscillators: OscillatorNode[]
+  sub: OscillatorNode
+  subGain: GainNode
   gain: GainNode
 }
 
 const ATTACK = 0.35
 const RELEASE = 0.5
 const DETUNE_CENTS = [-6, 0, 6] // three-voice unison spread per layer
+const DETUNE_WIDEN = 1.4 // Body widens the unison spread (up to ~±14 cents)
+const SUB_LEVEL = 1.15 // sub-oscillator amplitude vs. one main voice, at full Body
+const BODY_COMP = 0.45 // headroom pulled back as Body (extra low end) increases
 
 export class Drone {
   private layers = new Map<DroneInterval, Layer>()
@@ -33,6 +42,7 @@ export class Drone {
   private waveform: Waveform = 'triangle'
   private brightness = 2200 // low-pass cutoff in Hz
   private level = 0.28
+  private body = 0.35 // 0..1 — sub weight + unison width
   private active = new Set<DroneInterval>(['octaveDown', 'root', 'fifth', 'octaveUp'])
   private playing = false
 
@@ -82,6 +92,21 @@ export class Drone {
     }
   }
 
+  /** 0..1 — how much sub-octave weight and unison width to add. */
+  setBody(body: number) {
+    this.body = Math.max(0, Math.min(1, body))
+    const ctx = getContext()
+    const t = ctx.currentTime
+    for (const layer of this.layers.values()) {
+      layer.subGain.gain.setTargetAtTime(this.subGainValue(), t, 0.05)
+      layer.oscillators.forEach((osc, i) => {
+        osc.detune.setTargetAtTime(this.detuneFor(i), t, 0.05)
+      })
+    }
+    // Rebalance overall level for the added low end.
+    this.setLevel(this.level)
+  }
+
   toggleInterval(interval: DroneInterval) {
     if (this.active.has(interval)) {
       this.active.delete(interval)
@@ -94,9 +119,19 @@ export class Drone {
     if (this.playing) this.setLevel(this.level)
   }
 
+  // Final gain for one layer's envelope: level, spread across the active layers
+  // and the unison voices, with a little headroom pulled back for Body.
   private perLayerGain() {
     const count = Math.max(1, this.active.size)
-    return (this.level / Math.sqrt(count)) / DETUNE_CENTS.length
+    return this.level / Math.sqrt(count) / DETUNE_CENTS.length / (1 + this.body * BODY_COMP)
+  }
+
+  private subGainValue() {
+    return this.body * SUB_LEVEL
+  }
+
+  private detuneFor(i: number) {
+    return DETUNE_CENTS[i] * (1 + this.body * DETUNE_WIDEN)
   }
 
   private ensureLayer(interval: DroneInterval) {
@@ -107,30 +142,41 @@ export class Drone {
 
     const gain = ctx.createGain()
     gain.gain.value = 0
+    gain.connect(getMaster())
+    gain.connect(getReverb())
+
     const filter = ctx.createBiquadFilter()
     filter.type = 'lowpass'
     filter.frequency.value = this.brightness
     filter.Q.value = 0.6
     filter.connect(gain)
-    gain.connect(getMaster())
-    gain.connect(getReverb())
 
-    const oscillators = DETUNE_CENTS.map((cents) => {
+    const oscillators = DETUNE_CENTS.map((_, i) => {
       const osc = ctx.createOscillator()
       osc.type = this.waveform
       osc.frequency.value = freq
-      osc.detune.value = cents
+      osc.detune.value = this.detuneFor(i)
       osc.connect(filter)
       osc.start()
       return osc
     })
 
-    // Smooth fade-in.
-    const target = this.perLayerGain() * DETUNE_CENTS.length
-    gain.gain.setValueAtTime(0, ctx.currentTime)
-    gain.gain.linearRampToValueAtTime(target, ctx.currentTime + ATTACK)
+    // Sub-oscillator: a clean sine an octave below, bypassing the low-pass so
+    // it stays tight and full. Blended in by Body via subGain.
+    const sub = ctx.createOscillator()
+    sub.type = 'sine'
+    sub.frequency.value = freq / 2
+    const subGain = ctx.createGain()
+    subGain.gain.value = this.subGainValue()
+    sub.connect(subGain)
+    subGain.connect(gain)
+    sub.start()
 
-    this.layers.set(interval, { oscillators, gain })
+    // Smooth fade-in (envelopes both the main voices and the sub).
+    gain.gain.setValueAtTime(0, ctx.currentTime)
+    gain.gain.linearRampToValueAtTime(this.perLayerGain(), ctx.currentTime + ATTACK)
+
+    this.layers.set(interval, { oscillators, sub, subGain, gain })
   }
 
   private removeLayer(interval: DroneInterval) {
@@ -142,6 +188,7 @@ export class Drone {
     layer.gain.gain.setValueAtTime(layer.gain.gain.value, t)
     layer.gain.gain.linearRampToValueAtTime(0, t + RELEASE)
     for (const osc of layer.oscillators) osc.stop(t + RELEASE + 0.05)
+    layer.sub.stop(t + RELEASE + 0.05)
     this.layers.delete(interval)
   }
 
@@ -153,6 +200,7 @@ export class Drone {
       for (const osc of layer.oscillators) {
         osc.frequency.setTargetAtTime(freq, ctx.currentTime, 0.03)
       }
+      layer.sub.frequency.setTargetAtTime(freq / 2, ctx.currentTime, 0.03)
     }
   }
 
@@ -166,6 +214,11 @@ export class Drone {
         } catch {
           /* already stopped */
         }
+      }
+      try {
+        layer.sub.stop()
+      } catch {
+        /* already stopped */
       }
       this.layers.delete(interval)
     }

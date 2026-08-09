@@ -108,17 +108,11 @@
 
 .drone__sliders {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 22px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 22px 24px;
   margin-top: 20px;
 }
 
 .drone__sliders label {
   display: block;
-}
-
-@media (max-width: 460px) {
-  .drone__sliders {
-    grid-template-columns: 1fr;
-  }
 }

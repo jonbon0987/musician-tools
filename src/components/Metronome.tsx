@@ -1,5 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { Metronome as MetronomeEngine, ACCENT, type AccentLevel } from '../audio/metronome'
+import {
+  PRESETS,
+  clampBpm,
+  clampNumerator,
+  nextAccentLevel,
+  presetMatches,
+  resizeAccents,
+  tapTempo,
+  tempoTerm,
+  type MeterPreset,
+} from '../audio/metronomeLogic'
 import { Slider } from './Slider'
 import { PlayIcon, StopIcon } from './icons'
 import { useActivity } from '../activity'
@@ -13,41 +24,7 @@ const SUBDIVISIONS = [
   { id: 4, label: '♬' },
 ]
 
-// Common meters, each with a musically sensible default accent pattern.
-const S = ACCENT.STRONG
-const N = ACCENT.NORMAL
-const PRESETS: { label: string; num: number; den: number; accents: AccentLevel[] }[] = [
-  { label: '4/4', num: 4, den: 4, accents: [S, N, N, N] },
-  { label: '3/4', num: 3, den: 4, accents: [S, N, N] },
-  { label: '2/4', num: 2, den: 4, accents: [S, N] },
-  { label: '6/8', num: 6, den: 8, accents: [S, N, N, S, N, N] },
-  { label: '9/8', num: 9, den: 8, accents: [S, N, N, S, N, N, S, N, N] },
-  { label: '12/8', num: 12, den: 8, accents: [S, N, N, S, N, N, S, N, N, S, N, N] },
-  { label: '5/4', num: 5, den: 4, accents: [S, N, N, S, N] },
-  { label: '7/8', num: 7, den: 8, accents: [S, N, S, N, S, N, N] },
-  { label: '5/8', num: 5, den: 8, accents: [S, N, N, S, N] },
-  { label: '3/2', num: 3, den: 2, accents: [S, N, N] },
-  { label: '2/2', num: 2, den: 2, accents: [S, N] },
-]
-
-const TEMPO_TERMS: [number, string][] = [
-  [40, 'Largo'],
-  [60, 'Adagio'],
-  [76, 'Andante'],
-  [108, 'Moderato'],
-  [120, 'Allegro'],
-  [156, 'Vivace'],
-  [176, 'Presto'],
-]
-
-function tempoTerm(bpm: number) {
-  let term = TEMPO_TERMS[0][1]
-  for (const [t, name] of TEMPO_TERMS) if (bpm >= t) term = name
-  return term
-}
-
-const MIN_NUM = 1
-const MAX_NUM = 16
+const INITIAL_ACCENTS = PRESETS[0].accents
 
 export function Metronome() {
   const engineRef = useRef<MetronomeEngine | null>(null)
@@ -57,7 +34,7 @@ export function Metronome() {
   const [bpm, setBpm] = useState(100)
   const [numerator, setNumerator] = useState(4)
   const [denominator, setDenominator] = useState(4)
-  const [accents, setAccents] = useState<AccentLevel[]>([S, N, N, N])
+  const [accents, setAccents] = useState<AccentLevel[]>(INITIAL_ACCENTS)
   const [subdivision, setSubdivision] = useState(1)
   const [playing, setPlaying] = useState(false)
   const [currentBeat, setCurrentBeat] = useState(-1)
@@ -118,55 +95,39 @@ export function Metronome() {
   }
 
   const tap = () => {
-    const now = performance.now()
     const taps = tapTimes.current
-    taps.push(now)
-    while (taps.length > 1 && now - taps[0] > 2000) taps.shift()
-    if (taps.length >= 2) {
-      const intervals = []
-      for (let i = 1; i < taps.length; i++) intervals.push(taps[i] - taps[i - 1])
-      const avg = intervals.reduce((a, b) => a + b, 0) / intervals.length
-      const next = Math.round(60000 / avg)
-      if (next >= 30 && next <= 300) setBpm(next)
-    }
+    taps.push(performance.now())
+    while (taps.length > 8) taps.shift()
+    const next = tapTempo(taps)
+    if (next !== null) setBpm(next)
   }
 
-  const nudge = (d: number) => setBpm((b) => Math.max(30, Math.min(300, b + d)))
+  const nudge = (d: number) => setBpm((b) => clampBpm(b + d))
 
   // Resize the accent pattern when the beat count changes, keeping existing
   // accents and defaulting new beats to normal (downbeat stays strong).
   const changeNumerator = (n: number) => {
-    const clamped = Math.max(MIN_NUM, Math.min(MAX_NUM, n))
+    const clamped = clampNumerator(n)
     setNumerator(clamped)
-    setAccents((prev) => {
-      const next: AccentLevel[] = Array.from({ length: clamped }, (_, i) => prev[i] ?? N)
-      if (next[0] === ACCENT.OFF) next[0] = S
-      return next
-    })
+    setAccents((prev) => resizeAccents(prev, clamped))
   }
 
   // Tap a beat to cycle its accent: normal → strong → off → normal.
   const cycleAccent = (i: number) => {
     setAccents((prev) => {
       const next = [...prev]
-      const order: AccentLevel[] = [ACCENT.NORMAL, ACCENT.STRONG, ACCENT.OFF]
-      const pos = order.indexOf(prev[i] ?? ACCENT.NORMAL)
-      next[i] = order[(pos + 1) % order.length]
+      next[i] = nextAccentLevel(prev[i])
       return next
     })
   }
 
-  const applyPreset = (p: (typeof PRESETS)[number]) => {
+  const applyPreset = (p: MeterPreset) => {
     setNumerator(p.num)
     setDenominator(p.den)
     setAccents(p.accents.slice())
   }
 
-  const isActivePreset = (p: (typeof PRESETS)[number]) =>
-    p.num === numerator &&
-    p.den === denominator &&
-    p.accents.length === accents.length &&
-    p.accents.every((a, i) => a === accents[i])
+  const isActivePreset = (p: MeterPreset) => presetMatches(p, numerator, denominator, accents)
 
   return (
     <section className="panel metro">

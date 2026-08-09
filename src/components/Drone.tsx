@@ -33,6 +33,7 @@ export function Drone({ a4 }: { a4: number }) {
   const [waveform, setWaveform] = useState<Waveform>('triangle')
   const [brightness, setBrightness] = useState(2200)
   const [level, setLevel] = useState(28)
+  const [body, setBody] = useState(35)
   const [intervals, setIntervals] = useState<Set<DroneInterval>>(
     new Set(['octaveDown', 'root', 'fifth', 'octaveUp']),
   )
@@ -70,6 +71,7 @@ export function Drone({ a4 }: { a4: number }) {
       engine.setNote(midi, a4)
       engine.setWaveform(waveform)
       engine.setBrightness(brightness)
+      engine.setBody(body / 100)
       engine.setLevel(level / 100)
       await engine.start()
       setPlaying(true)
@@ -87,6 +89,10 @@ export function Drone({ a4 }: { a4: number }) {
   const changeLevel = (v: number) => {
     setLevel(v)
     engine.setLevel(v / 100)
+  }
+  const changeBody = (v: number) => {
+    setBody(v)
+    engine.setBody(v / 100)
   }
   const toggleInterval = (id: DroneInterval) => {
     engine.toggleInterval(id)
@@ -162,6 +168,10 @@ export function Drone({ a4 }: { a4: number }) {
         <label>
           <div className="field-label">Warmth</div>
           <Slider min={600} max={5000} step={50} value={brightness} onChange={changeBrightness} aria-label="Timbre warmth" />
+        </label>
+        <label>
+          <div className="field-label">Body</div>
+          <Slider min={0} max={100} value={body} onChange={changeBody} aria-label="Body — sub-octave weight and thickness" />
         </label>
         <label>
           <div className="field-label">Volume</div>
