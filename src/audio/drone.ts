@@ -12,13 +12,16 @@
 import { getContext, getMaster, getReverb, resume, type Waveform } from './engine'
 import { midiToFreq } from './notes'
 
-export type DroneInterval = 'root' | 'octaveDown' | 'octaveUp' | 'fifth'
+export type DroneInterval = 'root' | 'octaveDown' | 'octaveUp' | 'fifth' | 'fifthBelow'
 
 const INTERVAL_SEMITONES: Record<DroneInterval, number> = {
   root: 0,
   octaveDown: -12,
   octaveUp: 12,
   fifth: 7,
+  // The fifth sitting an octave below the upper fifth (a P5 above the lower
+  // octave). Completes a symmetric root+fifth pillar: A2–E3–A3–E4–A4.
+  fifthBelow: -5,
 }
 
 interface Layer {
@@ -43,7 +46,13 @@ export class Drone {
   private brightness = 2200 // low-pass cutoff in Hz
   private level = 0.28
   private body = 0.35 // 0..1 — sub weight + unison width
-  private active = new Set<DroneInterval>(['octaveDown', 'root', 'fifth', 'octaveUp'])
+  private active = new Set<DroneInterval>([
+    'octaveDown',
+    'fifthBelow',
+    'root',
+    'fifth',
+    'octaveUp',
+  ])
   private playing = false
 
   get isPlaying() {

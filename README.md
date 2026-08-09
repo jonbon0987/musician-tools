@@ -7,9 +7,11 @@ directors. Built as a fast, installable web app (PWA) with the Web Audio API.
 
 - **Tuning Drone** — a warm, sustained reference pitch to tune, sing, and center
   intonation against. Choose any note/octave, pick a timbre (Pure / Reed /
-  String / Organ), adjust warmth, **body** (a sub-octave + wider unison for a
-  beefier, weightier tone), and volume, and layer an octave or perfect fifth to
-  build a fuller harmonic anchor for the whole ensemble.
+  String / Organ), and adjust warmth, **body** (a sub-octave + wider unison for
+  a beefier, weightier tone), and volume. By default it sounds a symmetric
+  **root + fifth pillar** across two octaves — lower octave, lower fifth, root,
+  upper fifth, upper octave (e.g. A2–E3–A3–E4–A4) — a third-free, tanpura-style
+  anchor the whole ensemble can tune into. Each layer is an independent toggle.
 - **Metronome** — sample-accurate timing (Web Audio lookahead scheduler),
   30–300 BPM with tempo terms and tap tempo. Full time-signature control: any
   numerator (1–16) over a **2 / 4 / 8 / 16** beat unit, one-tap **common-meter

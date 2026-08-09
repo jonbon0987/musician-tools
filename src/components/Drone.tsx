@@ -17,8 +17,9 @@ const WAVEFORMS: { id: Waveform; label: string }[] = [
 
 const HARMONY: { id: DroneInterval; label: string; hint: string }[] = [
   { id: 'octaveDown', label: 'Oct −', hint: 'Octave below' },
+  { id: 'fifthBelow', label: '5th −', hint: 'Perfect fifth in the lower octave' },
   { id: 'root', label: 'Root', hint: 'The note itself' },
-  { id: 'fifth', label: '5th', hint: 'Perfect fifth above' },
+  { id: 'fifth', label: '5th +', hint: 'Perfect fifth above' },
   { id: 'octaveUp', label: 'Oct +', hint: 'Octave above' },
 ]
 
@@ -35,7 +36,7 @@ export function Drone({ a4 }: { a4: number }) {
   const [level, setLevel] = useState(28)
   const [body, setBody] = useState(35)
   const [intervals, setIntervals] = useState<Set<DroneInterval>>(
-    new Set(['octaveDown', 'root', 'fifth', 'octaveUp']),
+    new Set(['octaveDown', 'fifthBelow', 'root', 'fifth', 'octaveUp']),
   )
 
   const midi = pitchToMidi(pitchClass, octave)
